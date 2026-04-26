@@ -1,0 +1,27 @@
+name: Restaurant CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        run: docker build -t restaurant-website .
+
+      - name: Test Docker container
+        run: |
+          docker run -d -p 8080:80 --name test-container restaurant-website
+          sleep 5
+          docker ps
+          docker stop test-container
